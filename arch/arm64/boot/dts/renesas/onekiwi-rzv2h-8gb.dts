@@ -795,6 +795,11 @@
 	};
 };
 
+/* 32.768 kHz RTC crystal (RTXIN/RTXOUT): required by the rtc-renesas-rtca3 driver */
+&rtc_clk {
+	clock-frequency = <32768>;
+};
+
 &rtc {
 	status = "okay";
 };
