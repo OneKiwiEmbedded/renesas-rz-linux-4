@@ -700,10 +700,28 @@
 	status = "okay";
 };
 
+/ {
+	/* Y4: 32.768 kHz crystal on the RAA215300 PMIC XIN/XOUT */
+	x6: x6-clock {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <32768>;
+	};
+};
+
 &i2c8 {
 	pinctrl-0 = <&i2c8_pins>;
 	pinctrl-names = "default";
 	status = "okay";
+
+	/* PMIC U9A RAA215300: main 0x12, RTC (ISL1208 compatible) 0x6f -> /dev/rtc0 */
+	raa215300: pmic@12 {
+		compatible = "renesas,raa215300";
+		reg = <0x12>, <0x6f>;
+		reg-names = "main", "rtc";
+		clocks = <&x6>;
+		clock-names = "xin";
+	};
 	
 #if CODEC_SGTLT5000
 	sgtl5000: audio-codec@a {
@@ -794,13 +812,9 @@
 	};
 };
 
-/* 32.768 kHz RTC crystal (RTXIN/RTXOUT): required by the rtc-renesas-rtca3 driver */
-&rtc_clk {
-	clock-frequency = <32768>;
-};
-
+/* The SOM RTC is the one in the RAA215300 PMIC (see &i2c8), not the SoC RTCA3. */
 &rtc {
-	status = "okay";
+	status = "disabled";
 };
 
 /* console */
